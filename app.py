@@ -2,6 +2,7 @@
 import streamlit as st
 from datetime import date, time
 from pawpal_system import Owner, Pet, Task, Scheduler
+from agent import PetCareAgent
 
 st.set_page_config(page_title="PawPal+", page_icon="🐾", layout="centered")
 
@@ -110,8 +111,10 @@ if owner.pets:
                 )
 
                 scheduler.add_task(selected_pet, task)
+                st.session_state.pop("agent_plan", None)
                 st.success(f"Task added for {selected_pet.name}!")
-            else:
+
+else:
                 st.error("Please enter a task description.")
 
 st.divider()
@@ -140,6 +143,7 @@ if tasks:
 
             if st.button("Mark Complete", key=f"complete_{i}"):
                 scheduler.mark_task_complete(task)
+                st.session_state.pop("agent_plan", None)
                 st.rerun()
 else:
     st.info("No tasks scheduled for today.")
@@ -244,6 +248,7 @@ else:
                 selected_task.priority = edit_priority
                 selected_task.duration_minutes = int(edit_duration)
 
+                st.session_state.pop("agent_plan", None)
                 st.success("Task updated successfully!")
                 st.rerun()
             else:
@@ -264,3 +269,113 @@ if conflicts:
         st.warning(conflict)
 else:
     st.success("No scheduling conflicts found!")
+
+# --------------------------------------------------
+# AI Scheduling Assistant
+# --------------------------------------------------
+
+st.divider()
+
+st.subheader("🤖 AI Scheduling Assistant")
+
+st.write(
+    "Let PawPal+ organize your pet-care tasks by priority "
+    "and duration. The agent will check for overlapping tasks "
+    "and explain its scheduling decisions."
+)
+
+agent_date = st.date_input(
+    "Choose a date to organize",
+    value=date.today(),
+    key="agent_date"
+)
+
+if st.button("Generate AI Schedule", key="generate_agent_schedule"):
+
+    try:
+        agent = PetCareAgent(scheduler)
+        proposed_plan = agent.plan_day(agent_date)
+
+        st.session_state.agent_plan = proposed_plan
+
+    except Exception:
+        st.error(
+            "The scheduling agent could not create a plan. "
+            "Please check your task information and try again."
+        )
+        st.session_state.pop("agent_plan", None)
+
+
+# Display the proposed schedule.
+if "agent_plan" in st.session_state:
+
+    plan = st.session_state.agent_plan
+
+    st.write(
+        f"**Proposed schedule for "
+        f"{plan.plan_date.strftime('%B %d, %Y')}**"
+    )
+
+    if plan.scheduled:
+
+        for item in plan.scheduled:
+
+            st.write(
+                f"**{item.proposed_time.strftime('%I:%M %p')}** — "
+                f"{item.task.description} "
+                f"({item.pet_name})"
+            )
+
+            st.caption(item.reason)
+
+    else:
+        st.info("The agent did not find any tasks to schedule.")
+
+    # Show tasks that could not be scheduled.
+    if plan.unscheduled:
+
+        st.warning("Some tasks could not be scheduled:")
+
+        for item in plan.unscheduled:
+            st.write(f"- {item}")
+
+    # Show validation errors.
+    if plan.errors:
+
+        st.error("The agent found problems with its proposed schedule:")
+
+        for error in plan.errors:
+            st.write(f"- {error}")
+
+    elif plan.scheduled:
+
+        st.success("The proposed schedule passed validation!")
+
+    # Require owner approval before changing task times.
+    st.write("### Review and approve")
+
+    if plan.unscheduled:
+        st.warning(
+            "This is a partial schedule. Some tasks were not "
+            "scheduled. Review the list before approving."
+        )
+
+    if st.button(
+        "Approve and Apply Schedule",
+        disabled=bool(plan.errors) or not bool(plan.scheduled),
+        key="approve_agent_schedule"
+    ):
+
+        try:
+            agent = PetCareAgent(scheduler)
+
+            agent.apply_plan(plan, approved=True)
+
+            st.session_state.pop("agent_plan", None)
+
+            st.success("Your approved schedule has been applied!")
+
+            st.rerun()
+
+        except (ValueError, PermissionError) as error:
+            st.error(str(error))

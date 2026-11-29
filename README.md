@@ -1,92 +1,327 @@
-# PawPal+ (Module 2 Project)
+# PawPal+ Applied AI System
 
-You are building **PawPal+**, a Streamlit app that helps a pet owner plan care tasks for their pet.
+## Project Overview
 
-## Scenario
+PawPal+ is an upgraded version of my original **Module 2 PawPal+ project**. The original application was designed to help pet owners manage pet information, organize care tasks, and create daily schedules.
 
-A busy pet owner needs help staying consistent with pet care. They want an assistant that can:
+For this AI110 final project, I extended PawPal+ with a rule-based AI Scheduling Assistant that prioritizes important pet care tasks, detects overlapping schedules, recommends available time slots, and explains its scheduling decisions.
 
-- Track pet care tasks (walks, feeding, meds, enrichment, grooming, etc.)
-- Consider constraints (time available, priority, owner preferences)
-- Produce a daily plan and explain why it chose that plan
+## Original Project: Module 2 PawPal+
 
-Your job is to design the system first (UML), then implement the logic in Python, then connect it to the Streamlit UI.
+The original PawPal+ application was built using Python and Streamlit. It allowed users to enter owner and pet information, create and edit pet care tasks, set task durations and priorities, and view daily schedules.
 
-## What you will build
+The original system also included task filtering, recurring tasks, and scheduling conflict detection.
 
-Your final app should:
+## New AI Features
 
-- Let a user enter basic owner + pet info
-- Let a user add/edit tasks (duration + priority at minimum)
-- Generate a daily schedule/plan based on constraints and priorities
-- Display the plan clearly (and ideally explain the reasoning)
-- Include tests for the most important scheduling behaviors
+The upgraded PawPal+ application includes an agentic scheduling workflow.
 
-## Getting started
+The `PetCareAgent` follows a plan, validate, and apply process:
 
-### Setup
+1. **Plan:** Reviews incomplete pet care tasks and sorts them by priority.
+2. **Schedule:** Finds available time slots while considering task durations and overlapping activities.
+3. **Validate:** Checks the proposed schedule for conflicts and scheduling errors.
+4. **Explain:** Provides reasons for keeping or changing task times.
+5. **Apply:** Waits for owner approval before updating the schedule.
+
+The agent uses deterministic Python scheduling rules. It does not rely on a generative AI model or an external AI API.
+
+### Main Features
+
+- Add and manage pet information.
+- Create, edit, and complete pet care tasks.
+- Set task dates, times, priorities, and durations.
+- Generate daily schedules automatically.
+- Prioritize high-priority tasks.
+- Detect overlapping tasks based on duration.
+- Recommend alternative time slots.
+- Explain scheduling decisions.
+- Validate proposed schedules.
+- Require owner approval before applying changes.
+- Record agent activity through logging.
+
+## Architecture Overview
+
+The system uses a Streamlit interface connected to the PawPal+ scheduling system and the `PetCareAgent`.
+
+The agent receives incomplete tasks from the scheduler, sorts them by priority, finds available time slots, validates the proposed plan, and waits for owner approval before making changes.
+
+The architecture diagram is located at:
+
+`diagrams/architecture.mmd`
+
+## Project Structure
+
+```text
+pawpal-ai-final/
+│
+├── app.py
+├── agent.py
+├── pawpal_system.py
+├── main.py
+├── README.md
+├── model_card.md
+├── ai_interactions.md
+├── requirements.txt
+│
+├── assets/
+│
+├── diagrams/
+│   ├── architecture.mmd
+│   ├── uml.mmd
+│   └── uml_final.mmd
+│
+├── evidence/
+│   └── pytest-results.txt
+│
+└── tests/
+    ├── test_agent.py
+    └── test_pawpal.py
+```
+
+## Setup Instructions
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/cramirezcruz2/applied-ai-system-project.git
+cd applied-ai-system-project
+```
+
+### 2. Create a virtual environment
+
+Windows:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-### Suggested workflow
-
-1. Read the scenario carefully and identify requirements and edge cases.
-2. Draft a UML diagram (classes, attributes, methods, relationships).
-3. Convert UML into Python class stubs (no logic yet).
-4. Implement scheduling logic in small increments.
-5. Add tests to verify key behaviors.
-6. Connect your logic to the Streamlit UI in `app.py`.
-7. Refine UML so it matches what you actually built.
-
-## 🖥️ Sample Output
-Today's Schedule
-================
-08:00 AM | Feed Buddy | Priority: High | Status: Pending
-09:30 AM | Walk Buddy | Priority: Medium | Status: Pending
-12:00 PM | Feed Luna | Priority: High | Status: Pending
-
-## 🧪 Testing PawPal+
+### 4. Run the application
 
 ```bash
-# Run the full test suite:
-pytest
-
-# Run with coverage:
-pytest --cov
+python -m streamlit run app.py
 ```
 
-Sample test output:
-========================================================== test session starts ===========================================================
-platform win32 -- Python 3.13.2, pytest-9.1.1, pluggy-1.6.0
-rootdir: C:\Users\Cesar\ai110-module2show-pawpal-starter
-plugins: anyio-4.15.1
-collected 6 items                                                                                                                         
+### 5. Run the tests
 
-tests\test_pawpal.py ......                                                                                                         [100%]
+```bash
+python -m pytest
+```
 
-=========================================================== 6 passed in 0.09s ============================================================
+## Sample Interactions
 
-## 📐 Smarter Scheduling
+The following examples demonstrate the behavior of the PawPal+ AI Scheduling Assistant during manual testing.
 
-| Feature | Method(s) | Notes |
+### Example 1: Scheduling Overlapping Tasks
+
+**Input:**
+
+```text
+Feed Max
+Time: 8:00 AM
+Duration: 20 minutes
+Priority: High
+
+Walk Max
+Time: 8:00 AM
+Duration: 30 minutes
+Priority: Low
+```
+
+**Actual Agent Output:**
+
+```text
+Proposed Schedule:
+
+8:00 AM - Feed (Max)
+Priority: High
+
+8:20 AM - Walk (Max)
+Priority: Low
+
+Reason:
+Feed remained at its requested time because the slot was available.
+Walk moved from 8:00 AM to 8:20 AM to avoid a scheduling conflict.
+
+Plan validation: Passed
+```
+
+**Result:** Passed. The owner approved the proposed schedule, and the Daily Schedule displayed the updated times.
+
+### Example 2: Tasks Without Scheduling Conflicts
+
+**Input:**
+
+```text
+Feed Max
+Time: 9:00 AM
+Duration: 15 minutes
+Priority: High
+
+Afternoon walk
+Time: 2:00 PM
+Duration: 30 minutes
+Priority: Medium
+```
+
+**Actual Result:**
+
+```text
+9:00 AM - Feed Max
+2:00 PM - Afternoon walk
+
+Both tasks kept their original times.
+Plan validation: Passed
+```
+
+**Result:** Passed. The agent recognized that both requested time slots were available and did not unnecessarily move either task.
+
+### Example 3: Invalid Task Duration
+
+**Input:**
+
+```text
+Task: Long walk
+Duration: 300 minutes
+Priority: High
+```
+
+**Application Output:**
+
+```text
+Error: Number is outside the allowed range.
+Please enter a value between 1 and 240.
+```
+
+**Result:** Passed. The application rejected the invalid duration and prevented it from being entered through the task form.
+
+### Example 1: Scheduling overlapping tasks
+
+**Input:**
+
+```text
+Feed Max
+Time: 8:00 AM
+Duration: 20 minutes
+Priority: High
+
+Morning walk
+Time: 8:00 AM
+Duration: 30 minutes
+Priority: Low
+```
+
+**Agent output:**
+
+```text
+Proposed Schedule:
+
+8:00 AM - Feed Max
+Priority: High
+Duration: 20 minutes
+Reason: Kept original time because it has high priority.
+
+8:20 AM - Morning walk
+Priority: Low
+Duration: 30 minutes
+Reason: Moved to avoid overlapping with Feed Max.
+
+Plan validation: Passed
+```
+
+### Example 2: Detecting scheduling conflicts
+
+**Input:**
+
+```text
+Morning walk: 8:00 AM - 8:30 AM
+Feed Max:     8:15 AM - 8:35 AM
+```
+
+**Expected behavior:**
+
+```text
+Conflict detected!
+
+The two tasks overlap from 8:15 AM to 8:30 AM.
+```
+
+### Example 3: Owner approval
+
+**Input:**
+
+```text
+Generate a daily schedule.
+Review the proposed schedule.
+Approve and apply the changes.
+```
+
+**Expected behavior:**
+
+```text
+The proposed schedule is displayed.
+The agent waits for owner approval.
+After approval, the new task times are applied.
+```
+
+## Design Decisions and Trade-offs
+
+I chose a rule-based agentic workflow because pet care scheduling depends on clear constraints such as task priority, duration, and available time.
+
+The agent uses predictable scheduling rules instead of relying on a generative AI model. This makes its decisions easier to understand and test.
+
+One trade-off is that the system does not understand natural language requests or learn individual owner preferences. Its scheduling decisions are based on the rules implemented in Python.
+
+Owner approval is required before proposed changes are applied. This provides a human checkpoint and helps prevent unwanted schedule changes.
+
+## Testing and Reliability
+
+PawPal+ uses automated tests with pytest to check its scheduling logic and agent behavior.
+
+The test suite includes checks for:
+
+- Original PawPal+ functionality.
+- Priority-based scheduling.
+- Resolving overlapping tasks.
+- Invalid task durations.
+- Invalid task priorities.
+- Excluding completed tasks.
+- Requiring owner approval before applying changes.
+
+**Latest verified test results:**
+
+```text
+collected 12 items
+
+tests/test_agent.py ...... 
+tests/test_pawpal.py ...... 
+
+12 passed
+```
+
+The application also uses logging and schedule validation to help identify errors and prevent invalid scheduling changes.
+
+### Manual Testing Results
+
+Three additional manual tests were performed using the Streamlit application.
+
+| Test | Expected Behavior | Result |
 |---|---|---|
-| Task sorting | `sort_by_time()` | Sorts tasks by time, using priority to break ties. |
-| Filtering | `filter_tasks()`, `get_tasks_by_pet()` | Filters tasks by completion status or pet name. |
-| Conflict detection | `detect_conflicts()` | Identifies incomplete tasks scheduled for the same date and exact time. |
-| Recurring tasks | `mark_task_complete()` | Creates the next occurrence when a daily or weekly task is completed. |
-| Daily schedule | `get_todays_tasks()` | Returns tasks due today based on their scheduled date and frequency. |
+| Overlapping tasks | Move lower-priority task to an available time | Passed |
+| No scheduling conflicts | Keep original task times | Passed |
+| Invalid duration | Reject duration above 240 minutes | Passed |
 
-## 📸 Demo Walkthrough
+**Overall manual testing: 3 out of 3 passed.**
 
-Describe your app in numbered steps so a reader can follow along without watching a video:
+## Reflection
 
-1. Launch PawPal+ using Streamlit.
-2. Enter the owner's information and add a pet, including its name, species, and age.
-3. Add a care task such as feeding, walking, or giving medication. Set the time, duration, priority, and frequency.
-4. Review today's schedule. Tasks are organized by time, and priority is used to break ties.
-5. Check any conflict warnings to identify tasks that share the same date and time.
-6. Mark a task complete and verify that the system creates the next occurrence for daily or weekly task.
+This project helped me understand how an existing Python application can be extended into an applied AI system. I learned how an agentic workflow can plan tasks, make decisions, validate results, and involve a human before taking action.
+
+I also learned the importance of testing scheduling behavior and making sure the system handles conflicts instead of simply creating a schedule that looks correct.

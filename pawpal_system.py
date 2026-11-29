@@ -1,6 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import date, time as Time, timedelta
-
+from datetime import date, datetime, time as Time, timedelta
 
 @dataclass
 class Task:
@@ -191,24 +190,43 @@ class Scheduler:
         return next_task
 
     def detect_conflicts(self) -> list[str]:
-        """Warn about incomplete tasks at the same date and exact time."""
+        """Detect incomplete tasks that overlap in date and time."""
+
         tasks = self.owner.get_all_tasks()
         warnings = []
 
         for i, task_a in enumerate(tasks):
+
             if task_a.completed:
                 continue
 
             for task_b in tasks[i + 1:]:
+
                 if task_b.completed:
                     continue
 
-                same_date = (
-                    task_a.scheduled_date == task_b.scheduled_date
-                )
-                same_time = task_a.time == task_b.time
+                # Only compare tasks scheduled for the same date.
+                if task_a.scheduled_date != task_b.scheduled_date:
+                    continue
 
-                if same_date and same_time:
+                # Calculate when each task starts and finishes.
+                start_a = datetime.combine(
+                    task_a.scheduled_date, task_a.time
+                )
+                end_a = start_a + timedelta(
+                    minutes=task_a.duration_minutes
+                )
+
+                start_b = datetime.combine(
+                    task_b.scheduled_date, task_b.time
+                )
+                end_b = start_b + timedelta(
+                    minutes=task_b.duration_minutes
+                )
+
+                # Check whether the two tasks overlap.
+                if start_a < end_b and start_b < end_a:
+
                     pet_a = next(
                         pet.name
                         for pet in self.owner.pets
@@ -221,11 +239,16 @@ class Scheduler:
                         if any(t is task_b for t in pet.tasks)
                     )
 
+                    overlap_start = max(start_a, start_b)
+                    overlap_end = min(end_a, end_b)
+
                     warnings.append(
                         f"Conflict: '{task_a.description}' for {pet_a} "
-                        f"and '{task_b.description}' for {pet_b} are both "
-                        f"scheduled for {task_a.scheduled_date} at "
-                        f"{task_a.time.strftime('%I:%M %p')}."
+                        f"and '{task_b.description}' for {pet_b} "
+                        f"overlap on {task_a.scheduled_date}. "
+                        f"Overlapping time: "
+                        f"{overlap_start.strftime('%I:%M %p')} - "
+                        f"{overlap_end.strftime('%I:%M %p')}."
                     )
 
         return warnings

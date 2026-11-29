@@ -1,0 +1,22 @@
+flowchart TD
+    A[User] --> B[Streamlit PawPal+ Interface]
+    B --> C[Pet and Task Management]
+    C --> D[Scheduler]
+    D --> E[PetCareAgent]
+
+    E --> F[Sort Tasks by Priority]
+    F --> G[Find Available Time Slots]
+    G --> H[Check Task Overlaps]
+    H --> I{Plan Valid?}
+
+    I -->|No| J[Report Errors or Unscheduled Tasks]
+    I -->|Yes| K[Show Proposed Schedule]
+
+    K --> L{Owner Approves?}
+    L -->|No| M[Keep Original Schedule]
+    L -->|Yes| N[Apply New Task Times]
+
+    N --> O[Updated Daily Schedule]
+    E --> P[Agent Logging]
+    Q[Pytest Tests] --> E
+    Q --> D
