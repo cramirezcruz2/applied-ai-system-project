@@ -202,74 +202,6 @@ Please enter a value between 1 and 240.
 
 **Result:** Passed. The application rejected the invalid duration and prevented it from being entered through the task form.
 
-### Example 1: Scheduling overlapping tasks
-
-**Input:**
-
-```text
-Feed Max
-Time: 8:00 AM
-Duration: 20 minutes
-Priority: High
-
-Morning walk
-Time: 8:00 AM
-Duration: 30 minutes
-Priority: Low
-```
-
-**Agent output:**
-
-```text
-Proposed Schedule:
-
-8:00 AM - Feed Max
-Priority: High
-Duration: 20 minutes
-Reason: Kept original time because it has high priority.
-
-8:20 AM - Morning walk
-Priority: Low
-Duration: 30 minutes
-Reason: Moved to avoid overlapping with Feed Max.
-
-Plan validation: Passed
-```
-
-### Example 2: Detecting scheduling conflicts
-
-**Input:**
-
-```text
-Morning walk: 8:00 AM - 8:30 AM
-Feed Max:     8:15 AM - 8:35 AM
-```
-
-**Expected behavior:**
-
-```text
-Conflict detected!
-
-The two tasks overlap from 8:15 AM to 8:30 AM.
-```
-
-### Example 3: Owner approval
-
-**Input:**
-
-```text
-Generate a daily schedule.
-Review the proposed schedule.
-Approve and apply the changes.
-```
-
-**Expected behavior:**
-
-```text
-The proposed schedule is displayed.
-The agent waits for owner approval.
-After approval, the new task times are applied.
-```
 
 ## Design Decisions and Trade-offs
 
@@ -298,12 +230,27 @@ The test suite includes checks for:
 **Latest verified test results:**
 
 ```text
-collected 12 items
+============================================================================= test session starts =============================================================================
+platform win32 -- Python 3.13.2, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\Cesar\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Cesar\pawpal-ai-final
+plugins: anyio-4.15.1
+collected 12 items                                                                                                                                                             
 
-tests/test_agent.py ...... 
-tests/test_pawpal.py ...... 
+tests/test_agent.py::test_high_priority_task_is_scheduled_first PASSED                                                                                                   [  8%]
+tests/test_agent.py::test_agent_resolves_overlapping_tasks PASSED                                                                                                        [ 16%]
+tests/test_agent.py::test_invalid_duration_is_rejected PASSED                                                                                                            [ 25%]
+tests/test_agent.py::test_invalid_priority_is_rejected PASSED                                                                                                            [ 33%]
+tests/test_agent.py::test_completed_tasks_are_not_scheduled PASSED                                                                                                       [ 41%]
+tests/test_agent.py::test_owner_approval_is_required PASSED                                                                                                              [ 50%]
+tests/test_pawpal.py::test_task_completion PASSED                                                                                                                        [ 58%]
+tests/test_pawpal.py::test_task_addition PASSED                                                                                                                          [ 66%]
+tests/test_pawpal.py::test_tasks_are_sorted_by_time PASSED                                                                                                               [ 75%]
+tests/test_pawpal.py::test_daily_task_creates_next_occurrence PASSED                                                                                                     [ 83%]
+tests/test_pawpal.py::test_conflict_detection_finds_duplicate_times PASSED                                                                                               [ 91%]
+tests/test_pawpal.py::test_empty_schedule_returns_no_tasks PASSED                                                                                                        [100%]
 
-12 passed
+============================================================================= 12 passed in 0.06s ==============================================================================
 ```
 
 The application also uses logging and schedule validation to help identify errors and prevent invalid scheduling changes.
