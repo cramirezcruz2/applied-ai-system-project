@@ -4,7 +4,7 @@
 
 PawPal+ is an upgraded version of my original **Module 2 PawPal+ project**. The original application was designed to help pet owners manage pet information, organize care tasks, and create daily schedules.
 
-For this AI110 final project, I extended PawPal+ with a rule-based AI Scheduling Assistant that prioritizes important pet care tasks, detects overlapping schedules, recommends available time slots, and explains its scheduling decisions.
+For this project, I extended PawPal+ with a rule-based AI Scheduling Assistant that prioritizes important pet care tasks, detects overlapping schedules, recommends available time slots, and explains its scheduling decisions.
 
 ## Original Project: Module 2 PawPal+
 
@@ -117,7 +117,7 @@ python -m pytest
 
 ## Sample Interactions
 
-The following examples demonstrate the behavior of the PawPal+ AI Scheduling Assistant during manual testing.
+These examples demonstrate the behavior of the PawPal+ AI Scheduling Assistant during manual testing.
 
 ### Example 1: Scheduling Overlapping Tasks
 
