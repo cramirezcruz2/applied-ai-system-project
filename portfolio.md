@@ -49,9 +49,13 @@ One important improvement was changing conflict detection to compare task durati
 
 ## What I Learned
 
-This project helped me improve my Python skills and learn how to integrate an agentic workflow into an existing application.
+This project helped me improve my Python skills and learn how to add an AI agent to an existing application.
 
-I learned the importance of modular programming, automated testing, input validation, logging, and explaining system decisions. I also learned that a useful AI application should keep people involved when important decisions or changes are being made.
+I learned how to organize code, test my program, check for errors, and make the system explain its decisions. I also learned why it's important to let users approve changes instead of having the system make every decision on its own
+
+## What This Project Says About Me as an AI Engineer
+
+This project shows that I can take an existing application and improve it by adding practical AI functionality. I can approach problems by breaking them into smaller steps, developing solutions, testing results, and making improvements. 
 
 ## Project Repository
 
