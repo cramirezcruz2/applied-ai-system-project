@@ -24,13 +24,11 @@ The system uses Python scheduling logic rather than a generative AI model.
 The system has several limitations:
 
 - It relies on predefined scheduling rules.
-- It does not understand natural language instructions.
 - It does not learn an owner's personal preferences.
-- It does not connect to a real calendar.
 - Its scheduling decisions depend on the task information entered by the user.
 - Incorrect task durations or priorities can lead to less useful schedules.
 
-The priority system may also favor high-priority tasks even when an owner would prefer a different arrangement.
+The priority system may also favor high priority tasks even when an owner would prefer a different arrangement.
 
 ## 4. Potential Misuse and Prevention
 
@@ -43,8 +41,6 @@ To reduce this risk:
 - The owner must approve changes before they are applied.
 - Users should verify important care instructions, especially medication schedules.
 
-PawPal+ is an organizational tool and does not replace professional veterinary advice.
-
 ## 5. Reliability and Testing
 
 The project uses pytest to evaluate the original PawPal+ functionality and the new scheduling agent.
@@ -52,12 +48,26 @@ The project uses pytest to evaluate the original PawPal+ functionality and the n
 The latest verified test results were:
 
 ```text
-collected 12 items
+============================================================================= test session starts =============================================================================
+platform win32 -- Python 3.13.2, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\Cesar\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Cesar\pawpal-ai-final
+plugins: anyio-4.15.1
+collected 12 items                                                                                                                                                             
 
-tests/test_agent.py ......
-tests/test_pawpal.py ......
+tests/test_agent.py::test_high_priority_task_is_scheduled_first PASSED                                                                                                   [  8%]
+tests/test_agent.py::test_agent_resolves_overlapping_tasks PASSED                                                                                                        [ 16%]
+tests/test_agent.py::test_invalid_duration_is_rejected PASSED                                                                                                            [ 25%]
+tests/test_agent.py::test_invalid_priority_is_rejected PASSED                                                                                                            [ 33%]
+tests/test_agent.py::test_completed_tasks_are_not_scheduled PASSED                                                                                                       [ 41%]
+tests/test_pawpal.py::test_task_completion PASSED                                                                                                                        [ 58%]
+tests/test_pawpal.py::test_task_addition PASSED                                                                                                                          [ 66%]
+tests/test_pawpal.py::test_tasks_are_sorted_by_time PASSED                                                                                                               [ 75%]
+tests/test_pawpal.py::test_daily_task_creates_next_occurrence PASSED                                                                                                     [ 83%]
+tests/test_pawpal.py::test_conflict_detection_finds_duplicate_times PASSED                                                                                               [ 91%]
+tests/test_pawpal.py::test_empty_schedule_returns_no_tasks PASSED                                                                                                        [100%]
 
-12 passed
+============================================================================= 12 passed in 0.06s ==============================================================================
 ```
 
 Tests cover priority scheduling, overlapping tasks, invalid task information, completed tasks, and owner approval.
